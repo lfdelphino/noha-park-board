@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Noha's Park Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121318;--dim:rgba(255,255,255,.62);--pc:#3b47d6;--pt:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0c10;overflow:hidden}
+body{font-family:Nunito,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;cursor:default}
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:50% 50%;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+header{height:214px;flex:none;padding:46px 48px 0;display:flex;justify-content:space-between;align-items:flex-start}
+h1{font:600 58px/1.05 Fredoka,Nunito,sans-serif}
+#date{font:800 32px/1.2 Nunito,sans-serif;color:var(--dim);margin-top:16px}
+#clock{font:500 118px/.86 Fredoka,Nunito,sans-serif;text-align:right;white-space:nowrap}
+#clock small{font-size:42px;margin-left:10px}
+#wx{display:flex;align-items:center;justify-content:flex-end;font:800 28px/1 Nunito,sans-serif;color:var(--dim);margin-top:18px;white-space:nowrap}
+#wx svg{width:50px;height:50px}
+#wx b{font:600 44px/1 Fredoka,sans-serif;color:#fff;margin:0 14px 0 8px}
+#tiles{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:14px;padding:0 48px}
+.tile{position:relative;height:116px;border-radius:22px;padding:15px 20px;background:var(--c);color:var(--t);overflow:hidden;transition:box-shadow .4s}
+.tile.off{background:#22242c;color:rgba(255,255,255,.5)}
+.tile.off .s{right:20px}
+.tile.now{box-shadow:0 0 0 5px #fff}
+.tile .n{font:600 27px/1.1 Fredoka,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .s{position:absolute;left:20px;bottom:14px;right:96px;font:800 20px/1.15 Nunito,sans-serif;opacity:.9}
+.tile .w{position:absolute;right:18px;bottom:10px;font:600 50px/1 Fredoka,sans-serif;text-align:right}
+.tile .w small{display:block;font:800 16px/1 Nunito,sans-serif;opacity:.85;margin-top:2px}
+#panel{flex:1;min-height:0;margin-top:26px;background:var(--pc);color:var(--pt);display:flex;flex-direction:column;padding:38px 48px 26px;transition:background-color .6s,color .6s}
+#ph{flex:none;display:flex;justify-content:space-between;align-items:flex-end}
+#ph h2{font:600 74px/1 Fredoka,sans-serif}
+#pg{font:800 26px/1 Nunito,sans-serif;opacity:.8;white-space:nowrap;padding-bottom:8px}
+#chips{flex:none;margin-top:6px}
+#chips span{display:inline-block;background:rgba(0,0,0,.24);border-radius:999px;padding:7px 20px;margin:12px 10px 0 0;font:800 26px/1.2 Nunito,sans-serif}
+#list{flex:1;min-height:0;margin-top:24px;overflow:hidden;transition:opacity .35s}
+#list.fade{opacity:0}
+.row{position:relative;height:76px;border-radius:18px;background:rgba(0,0,0,.24);margin-bottom:10px;display:flex;align-items:center;padding:0 10px 0 26px;overflow:hidden}
+.row i{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.16)}
+.row .nm{position:relative;flex:1;min-width:0;font:800 35px/1.1 Nunito,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .nm.l{font-size:30px}
+.row .wt{position:relative;flex:none;margin-left:18px;width:156px;height:58px;border-radius:14px;color:#17181d;font:600 44px/58px Fredoka,sans-serif;text-align:center;box-shadow:0 0 0 3px rgba(0,0,0,.18)}
+.wt small{font:800 20px/1 Nunito,sans-serif;margin-left:4px}
+.row.down .wt{background:rgba(0,0,0,.4);color:#fff;font:800 28px/58px Nunito,sans-serif;box-shadow:none}
+.row.down .nm{opacity:.8}
+.grp{border-radius:18px;background:rgba(0,0,0,.24);padding:16px 26px 18px;margin-bottom:10px}
+.grp h3{font:600 30px/1.2 Fredoka,sans-serif;margin-bottom:6px}
+.grp p{font:800 27px/1.4 Nunito,sans-serif;opacity:.92}
+.cl{padding-top:30px}
+.cl .big{font:600 96px/1 Fredoka,sans-serif}
+.cl .sub{font:800 40px/1.25 Nunito,sans-serif;margin:22px 0 40px;opacity:.92}
+.cl .grp{display:flex;justify-content:space-between;align-items:center;padding:22px 26px}
+.cl .grp b{font:800 32px/1.2 Nunito,sans-serif}
+.cl .grp span{font:600 36px/1.2 Fredoka,sans-serif;white-space:nowrap;margin-left:20px}
+#shows{flex:none;font:800 26px/1.35 Nunito,sans-serif;margin-top:8px;opacity:.92;max-height:2.7em;overflow:hidden}
+#shows:empty{display:none}
+footer{position:relative;flex:none;height:80px;padding:0 48px;display:flex;align-items:center;justify-content:space-between;font:800 23px/1 Nunito,sans-serif;color:var(--dim);white-space:nowrap}
+#bar{position:absolute;left:0;top:0;height:6px;width:0;background:var(--pt);opacity:.7}
+#foot-r{display:flex;align-items:center}
+#hint{color:#fff;margin-right:22px}
+#rot{font:800 22px/1 Nunito,sans-serif;color:#fff;background:#2a2c35;border:0;border-radius:999px;padding:10px 20px;cursor:pointer}
+#rot:focus{outline:3px solid #fff}
+#msg{color:#ffb4b4}
+@media (prefers-reduced-motion:reduce){#list,#panel,.tile{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <div>
+      <h1>Noha's Park Board</h1>
+      <div id="date"></div>
+    </div>
+    <div>
+      <div id="clock"></div>
+      <div id="wx"></div>
+    </div>
+  </header>
+  <div id="tiles"></div>
+  <section id="panel">
+    <div id="ph"><h2 id="pname">Loading wait times</h2><div id="pg"></div></div>
+    <div id="chips"></div>
+    <div id="list"></div>
+    <div id="shows"></div>
+  </section>
+  <footer>
+    <div id="bar"></div>
+    <div><span id="upd">Connecting…</span> <span id="msg"></span></div>
+    <div id="foot-r"><span id="hint"></span><button id="rot" type="button">Turn ↻</button></div>
+  </footer>
+</div>
+<script>
+{
+const TZ = 'America/New_York';
+const API = 'https://api.themeparks.wiki/v1/entity/';
+const ALL = [
+  {k:'mk',   id:'75ea578a-adc8-4116-a54d-dccb60765ef9', n:'Magic Kingdom',        c:'#3b47d6', t:'#fff'},
+  {k:'epcot',id:'47f90d2c-e191-4239-a466-5892ef59a88b', n:'EPCOT',                c:'#7b3fe4', t:'#fff'},
+  {k:'hs',   id:'288747d1-8b4f-4a64-867e-ea7c9b27bad8', n:'Hollywood Studios',    c:'#d42a3c', t:'#fff'},
+  {k:'ak',   id:'1c84a229-8862-4648-9c71-378ddd2c7693', n:'Animal Kingdom',       c:'#2f8a4e', t:'#fff'},
+  {k:'usf',  id:'eb3f4560-2383-4a36-9152-6b3e5ed6bc57', n:'Universal Studios',    c:'#0a83c9', t:'#fff'},
+  {k:'ioa',  id:'267615cc-8943-4c2a-ae2c-5da728ca591f', n:'Islands of Adventure', c:'#e5680f', t:'#fff'},
+  {k:'epic', id:'12dbb85b-265f-44e6-bccf-f1faa17211fc', n:'Epic Universe',        c:'#b0298a', t:'#fff'},
+  {k:'sw',   id:'27d64dee-d85e-48dc-ad6d-8077445cd946', n:'SeaWorld',             c:'#0e9e98', t:'#fff'},
+  {k:'lego', id:'bb285952-7e52-4a07-a312-d0a1ed91a9ac', n:'LEGOLAND',             c:'#f2c200', t:'#1b1b1f'}
+];
+const LEVELS = [[15,'#8ef0c8'],[35,'#ffe27a'],[60,'#ffad5c'],[1e9,'#ff7a7a']];
+
+const q = new URLSearchParams(location.search);
+const pick = (q.get('parks') || '').toLowerCase().split(',').filter(Boolean);
+const PARKS = pick.length ? ALL.filter(p => pick.indexOf(p.k) >= 0) : ALL;
+const DWELL = Math.max(5, +q.get('dwell') || 12) * 1000;
+const SHIFT = q.get('at') ? Date.parse(q.get('at')) - Date.now() : 0;   // testing: pretend it is another time
+const now = () => Date.now() + SHIFT;
+const BOOT = Date.now();
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const state = {live:{}, liveAt:{}, sched:{}, wx:null, failed:0};
+
+/* ---------- time helpers (always Orlando time) ---------- */
+function parts(ms){
+  const o = {};
+  new Intl.DateTimeFormat('en-US',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit',hour:'numeric',minute:'2-digit',hour12:false,weekday:'long'})
+    .formatToParts(new Date(ms)).forEach(x => { o[x.type] = x.value; });
+  o.day = o.year + '-' + o.month + '-' + o.day;
+  o.h = +o.hour % 24; o.m = +o.minute;
+  return o;
+}
+function hm(ms){
+  return new Date(ms).toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).replace(':00','');
+}
+function dayWord(ms){
+  const d = parts(ms).day, t = parts(now()).day, tm = parts(now() + 864e5).day;
+  if (d === t) return '';
+  if (d === tm) return 'tomorrow ';
+  return new Date(ms).toLocaleDateString('en-US',{timeZone:TZ,weekday:'short'}) + ' ';
+}
+const T = e => [Date.parse(e.openingTime), Date.parse(e.closingTime)];
+
+/* ---------- data ---------- */
+function getJSON(url){
+  const ctl = window.AbortController ? new AbortController() : null;
+  const timer = setTimeout(() => { if (ctl) ctl.abort(); }, 20000);
+  return fetch(url, ctl ? {signal:ctl.signal} : {})
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(j => { clearTimeout(timer); return j; }, e => { clearTimeout(timer); throw e; });
+}
+function loadLive(){
+  return Promise.all(PARKS.map(p => getJSON(API + p.id + '/live')
+    .then(j => { state.live[p.k] = j; state.liveAt[p.k] = Date.now(); return 1; }, () => 0)))
+    .then(ok => { state.failed = ok.indexOf(1) < 0 ? state.failed + 1 : 0; refresh(); });
+}
+function loadSched(){
+  return Promise.all(PARKS.map(p => getJSON(API + p.id + '/schedule')
+    .then(j => { state.sched[p.k] = j.schedule || []; }, () => 0))).then(refresh);
+}
+function loadWx(){
+  return getJSON('https://api.open-meteo.com/v1/forecast?latitude=28.3772&longitude=-81.5707&current=temperature_2m,weather_code&daily=temperature_2m_max,precipitation_probability_max&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=1')
+    .then(j => { state.wx = j; drawWx(); }, () => 0);
+}
+
+function clean(n){
+  return String(n).replace(/[™®©]/g,'').replace(/\s+Starring\s.*$/i,'')
+    .replace(/\s*[–-]\s*Presented by.*$/i,'').replace(/\s+/g,' ').trim();
+}
+const EV = e => /extended evening/i.test(e.description || '') ? 'Extended evening'
+  : /early/i.test(e.description || '') || (e.type === 'EXTRA_HOURS' && parts(T(e)[0]).h < 12) ? 'Early entry'
+  : e.type === 'EXTRA_HOURS' ? 'Extra hours' : 'Special event';
+
+/* everything one park needs, worked out from its live data and schedule */
+function model(p){
+  const L = state.live[p.k], S = state.sched[p.k] || [], t = now(), today = parts(t).day;
+  const rides = [], down = [], shows = [];
+  let closed = 0;
+  ((L && L.liveData) || []).forEach(x => {
+    if (x.entityType === 'ATTRACTION') {
+      const sb = x.queue && x.queue.STANDBY, w = sb ? sb.waitTime : null;
+      if (x.status === 'OPERATING' && w != null) rides.push({n:clean(x.name), w:w});
+      else if (x.status === 'DOWN') down.push(clean(x.name));
+      else if (x.status === 'CLOSED' || x.status === 'REFURBISHMENT') closed++;
+    } else if (x.entityType === 'SHOW' && x.showtimes) {
+      x.showtimes.forEach(s => {
+        const st = Date.parse(s.startTime);
+        if (st > t && parts(st).day === today && (/perform/i.test(s.type || '') || s.startTime === s.endTime)) shows.push({t:st, n:clean(x.name)});
+      });
+    }
+  });
+  rides.sort((a,b) => b.w - a.w || a.n.localeCompare(b.n));
+  shows.sort((a,b) => a.t - b.t);
+  const inW = e => { const w = T(e); return w[0] <= t && t < w[1]; };
+  const op = S.filter(e => e.type === 'OPERATING').sort((a,b) => T(a)[0] - T(b)[0]);
+  const curOp = op.filter(inW)[0];
+  const extra = S.filter(e => e.type !== 'OPERATING' && inW(e))[0];
+  const nextOp = op.filter(e => T(e)[0] > t)[0];
+  const laterEv = S.filter(e => e.type === 'TICKETED_EVENT' && !/early/i.test(e.description || '') && T(e)[0] > t && e.date === today)[0];
+  const open = rides.length > 0 && (!!curOp || !!extra || !S.length);
+  let label;
+  if (curOp) label = 'Open till ' + hm(T(curOp)[1]);
+  else if (extra && nextOp && T(nextOp)[0] - T(extra)[1] < 2 * 36e5 && T(nextOp)[0] - T(extra)[1] > -6e4) label = 'Early entry · opens ' + hm(T(nextOp)[0]);
+  else if (extra) label = EV(extra) + ' till ' + hm(T(extra)[1]);
+  else if (nextOp) label = 'Opens ' + dayWord(T(nextOp)[0]) + hm(T(nextOp)[0]);
+  else label = L ? 'Closed' : 'No data yet';
+  const sum = rides.reduce((a,r) => a + r.w, 0);
+  return {p:p, open:open, label:label, rides:rides, down:down, closed:closed, shows:shows,
+    avg: rides.length ? Math.round(sum / rides.length) : null, max: rides.length ? rides[0].w : 0,
+    laterEv:laterEv, nextOp:nextOp, sched:S, at:state.liveAt[p.k]};
+}
+
+/* ---------- drawing ---------- */
+function setPark(p){
+  const st = $('stage').style;
+  st.setProperty('--pc', p ? p.c : '#2a2c35');
+  st.setProperty('--pt', p ? p.t : '#fff');
+}
+function drawClock(){
+  const t = now(), d = parts(t);
+  const s = new Date(t).toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).split(' ');
+  $('clock').innerHTML = esc(s[0]) + '<small>' + esc(s[1] || '') + '</small>';
+  $('date').textContent = new Date(t).toLocaleDateString('en-US',{timeZone:TZ,weekday:'long',month:'long',day:'numeric'});
+  if (Date.now() - BOOT > 36e5 && ((d.h === 4 && d.m === 0) || Date.now() - BOOT > 26 * 36e5)) location.reload();
+}
+const ICON = {
+  sun:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="9" fill="#ffd84d"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2" stroke="#ffd84d" stroke-width="4" stroke-linecap="round"/></svg>',
+  part:'<svg viewBox="0 0 48 48"><circle cx="18" cy="17" r="8" fill="#ffd84d"/><path d="M16 40h20a7 7 0 0 0 0-14 10 10 0 0 0-19-2 8 8 0 0 0-1 16z" fill="#e3e6ef"/></svg>',
+  cloud:'<svg viewBox="0 0 48 48"><path d="M13 36h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2 9 9 0 0 0-1 18z" fill="#d6dae5"/></svg>',
+  rain:'<svg viewBox="0 0 48 48"><path d="M13 29h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2 9 9 0 0 0-1 18z" fill="#d6dae5"/><path d="M17 34l-3 7M26 34l-3 7M35 34l-3 7" stroke="#6fb6ff" stroke-width="4" stroke-linecap="round"/></svg>',
+  storm:'<svg viewBox="0 0 48 48"><path d="M13 29h22a8 8 0 0 0 0-16 11 11 0 0 0-21-2 9 9 0 0 0-1 18z" fill="#b9bfcd"/><path d="M26 30l-6 9h6l-3 8 9-11h-6l3-6z" fill="#ffd84d"/></svg>'
+};
+function drawWx(){
+  const w = state.wx;
+  if (!w || !w.current) return;
+  const c = w.current.weather_code;
+  const ic = c <= 1 ? 'sun' : c <= 3 ? 'part' : c >= 95 ? 'storm' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : 'cloud';
+  const hi = w.daily && w.daily.temperature_2m_max ? Math.round(w.daily.temperature_2m_max[0]) : null;
+  const rain = w.daily && w.daily.precipitation_probability_max ? w.daily.precipitation_probability_max[0] : null;
+  $('wx').innerHTML = ICON[ic] + '<b>' + Math.round(w.current.temperature_2m) + '°</b>' +
+    (hi != null ? 'High ' + hi + '°' : '') + (rain != null ? ' · Rain ' + rain + '%' : '');
+}
+function drawTiles(models, curKey){
+  $('tiles').innerHTML = models.map(m => {
+    const big = m.open && m.avg != null ? m.avg + '<small>min avg</small>' : '';
+    return '<div class="tile' + (m.open ? '' : ' off') + (m.p.k === curKey ? ' now' : '') + '" style="--c:' + m.p.c + ';--t:' + m.p.t + '">' +
+      '<div class="n">' + esc(m.p.n) + '</div><div class="s">' + esc(m.label) + '</div><div class="w">' + big + '</div></div>';
+  }).join('');
+}
+const lvl = w => { for (let i = 0; i < LEVELS.length; i++) if (w <= LEVELS[i][0]) return LEVELS[i][1]; };
+
+/* the list items of an open park: one row per ride with a wait of 10+, then groups */
+function items(m){
+  const scale = Math.max(60, m.max);
+  const out = m.rides.filter(r => r.w >= 10).map(r =>
+    '<div class="row"><i style="width:' + Math.min(100, r.w / scale * 100).toFixed(1) + '%"></i>' +
+    '<div class="nm' + (r.n.length > 30 ? ' l' : '') + '">' + esc(r.n) + '</div>' +
+    '<div class="wt" style="background:' + lvl(r.w) + '">' + r.w + '<small>min</small></div></div>');
+  const quick = m.rides.filter(r => r.w < 10).map(r => r.n).sort();
+  if (quick.length) out.push('<div class="grp"><h3>5 minutes or less</h3><p>' + quick.map(esc).join(' · ') + '</p></div>');
+  m.down.forEach(n => out.push('<div class="row down"><div class="nm' + (n.length > 30 ? ' l' : '') + '">' + esc(n) + '</div><div class="wt">Down</div></div>'));
+  return out;
+}
+
+/* ---------- the rotating panel ---------- */
+const cur = {k:null, page:0, pages:[], html:[]};
+let t0 = Date.now(), paused = false;
+
+function closedHtml(m){
+  const nx = m.nextOp;
+  let big = 'Closed now', sub = '';
+  if (!state.live[m.p.k] && !m.sched.length) { big = 'Loading…'; sub = 'Waiting for the wait times'; }
+  else if (nx) sub = 'Opens ' + (dayWord(T(nx)[0]) || 'today ') + 'at ' + hm(T(nx)[0]);
+  let rows = '';
+  if (nx) {
+    m.sched.filter(e => e.date === nx.date).sort((a,b) => T(a)[0] - T(b)[0]).forEach(e => {
+      rows += '<div class="grp"><b>' + esc(e.type === 'OPERATING' ? 'Park hours' : EV(e)) + '</b><span>' +
+        hm(T(e)[0]) + ' – ' + hm(T(e)[1]) + '</span></div>';
+    });
+  }
+  return '<div class="cl"><div class="big">' + esc(big) + '</div><div class="sub">' + esc(sub) + '</div>' + rows + '</div>';
+}
+
+function paginate(html){
+  const list = $('list');
+  list.innerHTML = html.join('');
+  const H = list.clientHeight, kids = list.children, pages = [];
+  let pg = [], used = 0;
+  for (let i = 0; i < kids.length; i++) {
+    const h = kids[i].offsetHeight + 10;
+    if (pg.length && used + h > H + 10) { pages.push(pg); pg = []; used = 0; }
+    pg.push(i); used += h;
+  }
+  if (pg.length || !pages.length) pages.push(pg);
+  return pages;
+}
+
+function render(fade){
+  const models = PARKS.map(model);
+  const m = models.filter(x => x.p.k === cur.k)[0];
+  drawTiles(models, cur.k);
+  if (!m) return;
+  setPark(m.p);
+  $('pname').textContent = m.p.n;
+  const chips = [];
+  if (m.open) chips.push(m.label);
+  if (m.open && m.avg != null) chips.push('Average wait ' + m.avg + ' min');
+  if (m.open && m.laterEv) chips.push(EV(m.laterEv) + ' ' + hm(T(m.laterEv)[0]) + ' – ' + hm(T(m.laterEv)[1]));
+  if (m.open && m.closed) chips.push(m.closed + ' closed today');
+  $('chips').innerHTML = chips.map(c => '<span>' + esc(c) + '</span>').join('');
+  const seen = {}, sh = m.open ? m.shows.filter(s => !seen[s.n] && (seen[s.n] = 1)).slice(0, 3) : [];
+  $('shows').textContent = sh.length ? 'Next shows: ' + sh.map(s => hm(s.t) + ' ' + s.n).join(' · ') : '';
+  const list = $('list');
+  if (m.open) {
+    cur.html = items(m);
+    cur.pages = paginate(cur.html);
+    if (cur.page >= cur.pages.length) cur.page = cur.pages.length - 1;
+    list.innerHTML = cur.pages[cur.page].map(i => cur.html[i]).join('');
+  } else {
+    cur.pages = [[0]]; cur.page = 0;
+    list.innerHTML = closedHtml(m);
+  }
+  $('pg').textContent = cur.pages.length > 1 ? 'Page ' + (cur.page + 1) + ' of ' + cur.pages.length : '';
+  drawFooter();
+  if (fade) { list.classList.add('fade'); setTimeout(() => list.classList.remove('fade'), 30); }
+}
+
+function drawFooter(){
+  const at = state.liveAt[cur.k];
+  $('upd').textContent = at ? 'Updated ' + hm(at) + ' · ThemeParks.wiki' : 'Connecting…';
+  const old = at && Date.now() - at > 20 * 6e4;
+  $('msg').textContent = state.failed >= 2 ? '· Offline, retrying' : old ? '· Data may be old' : '';
+}
+
+/* which parks the panel goes through: open ones, or every park when all are closed */
+function ring(){
+  const open = PARKS.filter(p => model(p).open);
+  return open.length ? open : PARKS;
+}
+function goPark(dir){
+  const r = ring();
+  let i = -1;
+  for (let j = 0; j < r.length; j++) if (r[j].k === cur.k) i = j;
+  if (i < 0) {   // current park left the ring: continue from its place in the full list
+    const all = PARKS.map(p => p.k), from = all.indexOf(cur.k);
+    i = dir > 0 ? -1 : r.length;
+    if (from >= 0) for (let j = 0; j < r.length; j++) if (all.indexOf(r[j].k) > from) { i = dir > 0 ? j - 1 : j; break; }
+  }
+  cur.k = r[(i + dir + r.length) % r.length].k;
+  cur.page = 0;
+  t0 = Date.now();
+  render(true);
+}
+function step(dir){
+  if (dir > 0 && cur.page < cur.pages.length - 1) { cur.page++; t0 = Date.now(); render(true); return; }
+  if (dir < 0 && cur.page > 0) { cur.page--; t0 = Date.now(); render(true); return; }
+  goPark(dir);
+}
+function refresh(){
+  if (!cur.k) { cur.k = ring()[0].k; t0 = Date.now(); }
+  render(false);
+}
+
+/* ---------- screen turning ---------- */
+const ROTS = [90, 270, 0, 180];
+function rot(){
+  const u = q.get('rotate');
+  if (u != null && ROTS.indexOf(+u) >= 0) return +u;
+  let s = null;
+  try { s = localStorage.getItem('noha.rotate'); } catch (e) {}
+  if (s != null && ROTS.indexOf(+s) >= 0) return +s;
+  return innerWidth > innerHeight ? 90 : 0;
+}
+let R = rot();
+function fit(){
+  const W = innerWidth, H = innerHeight, side = R % 180 !== 0;
+  const s = Math.min((side ? H : W) / 1080, (side ? W : H) / 1920);
+  $('stage').style.transform = 'translate(-50%,-50%) rotate(' + R + 'deg) scale(' + s + ')';
+}
+function turn(){
+  R = ROTS[(ROTS.indexOf(R) + 1) % ROTS.length];
+  try { localStorage.setItem('noha.rotate', String(R)); } catch (e) {}
+  fit();
+}
+
+/* ---------- controls: TV remote, keyboard, the Fire TV app ---------- */
+function togglePause(){ paused = !paused; if (!paused) t0 = Date.now(); $('hint').textContent = paused ? 'Paused' : ''; }
+window.noha = {turn:turn, next:() => goPark(1), prev:() => goPark(-1), pageNext:() => step(1), pagePrev:() => step(-1), pause:togglePause};
+document.addEventListener('keydown', e => {
+  const k = e.key, c = e.keyCode;
+  if (k === 'ArrowRight' || k === 'MediaFastForward' || c === 228) goPark(1);
+  else if (k === 'ArrowLeft' || k === 'MediaRewind' || c === 227) goPark(-1);
+  else if (k === 'ArrowDown') step(1);
+  else if (k === 'ArrowUp') step(-1);
+  else if (k === 'Enter' || k === ' ' || k === 'MediaPlayPause' || c === 179) togglePause();
+  else if (k === 'r' || k === 'R' || k === 'ContextMenu') turn();
+  else return;
+  e.preventDefault();
+});
+$('rot').addEventListener('click', e => { e.stopPropagation(); turn(); });
+document.addEventListener('click', () => {
+  const d = document.documentElement;
+  if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => 0);
+});
+let lock = null;
+function wake(){
+  if (navigator.wakeLock && document.visibilityState === 'visible' && !lock)
+    navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener('release', () => { lock = null; }); }, () => 0);
+}
+document.addEventListener('visibilitychange', wake);
+
+/* ---------- start ---------- */
+$('hint').textContent = 'Sideways? Press ☰ on the remote';
+setTimeout(() => { if (!paused) $('hint').textContent = ''; }, 90000);
+addEventListener('resize', fit);
+fit(); drawClock(); wake();
+loadSched(); loadLive(); loadWx();
+setInterval(loadLive, 5 * 6e4);
+setInterval(loadSched, 60 * 6e4);
+setInterval(loadWx, 15 * 6e4);
+setInterval(drawClock, 1000);
+setInterval(() => { if (cur.k) render(false); }, 6e4);
+setInterval(() => {
+  if (paused || !cur.k) return;
+  const e = Date.now() - t0;
+  $('bar').style.width = Math.min(100, e / DWELL * 100) + '%';
+  if (e >= DWELL) step(1);
+}, 200);
+}
+</script>
+</body>
+</html>
