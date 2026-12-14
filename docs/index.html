@@ -68,6 +68,20 @@ h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:16px;
 #note{font:700 22px/1 Cinzel,Georgia,serif;letter-spacing:.2em;color:var(--gold2);text-transform:uppercase;margin:0 18px}
 #note:empty{display:none}
 
+/* start screen: until someone clicks, and whenever the page is not full screen */
+#start{position:absolute;left:0;top:0;right:0;bottom:0;z-index:8;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:rgba(3,6,13,.82);opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+#start.on{opacity:1;visibility:visible;transition:opacity .4s}
+#start .card{width:940px;padding:60px 40px 52px;text-align:center;background:linear-gradient(180deg,#14213f,#0a1328);
+  border:3px solid var(--gold);outline:2px solid rgba(214,173,98,.55);outline-offset:10px;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+#start .ok{position:relative;width:150px;height:150px;margin:0 auto 46px;border-radius:50%;border:4px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;font:800 52px/1 Montserrat,sans-serif;color:var(--cream)}
+#start .ok::before{content:"";position:absolute;left:-4px;top:-4px;right:-4px;bottom:-4px;border-radius:50%;border:4px solid var(--gold2);animation:ring 1.8s ease-out infinite}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(1.55);opacity:0}}
+#start p{font:700 36px/1.25 Montserrat,sans-serif;color:var(--cream)}
+#start i{display:block;width:14px;height:14px;margin:24px auto;border:2px solid var(--gold);transform:rotate(45deg)}
+#start .fs{margin-top:44px;font:700 22px/1 Cinzel,Georgia,serif;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2)}
+
 /* transitions: the old screen lifts away, the new one comes in piece by piece */
 .screen.out{animation:out .55s ease-in forwards}
 @keyframes out{to{opacity:0;transform:translateY(-36px)}}
@@ -83,7 +97,7 @@ h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:16px;
 @keyframes line{from{transform:scaleX(0)}}
 .in .row .w{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--p) * .28s + .7s + var(--i) * .08s)}
 @keyframes pop{from{opacity:0;transform:scale(.6)}}
-@media (prefers-reduced-motion:reduce){.screen.out,.in .banner,.in .banner img,.in .tx,.in .row,.in .row::after,.in .row .w{animation:none}}
+@media (prefers-reduced-motion:reduce){#start .ok::before,.screen.out,.in .banner,.in .banner img,.in .tx,.in .row,.in .row::after,.in .row .w{animation:none}}
 </style>
 </head>
 <body>
@@ -101,6 +115,15 @@ h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:16px;
   </header>
   <main id="parks"></main>
   <div id="foot"><i></i><span id="dots"></span><span id="note"></span><i></i></div>
+  <div id="start" class="on" role="button" aria-label="Click anywhere or press OK">
+    <div class="card">
+      <div class="ok">OK</div>
+      <p>Click anywhere or press OK</p><i></i>
+      <p>Clique em qualquer lugar ou aperte OK</p><i></i>
+      <p>Haz clic en cualquier lugar o pulsa OK</p>
+      <div class="fs">Full screen · Tela cheia · Pantalla completa</div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -124,7 +147,6 @@ const PARKS = pick.length ? ALL.filter(p => pick.indexOf(p.k) >= 0) : ALL;
 const DWELL = Math.max(5, +q.get('dwell') || 15) * 1000;
 const SHIFT = q.get('at') ? Date.parse(q.get('at')) - Date.now() : 0;   // testing: pretend it is another time
 const now = () => Date.now() + SHIFT;
-const BOOT = Date.now();
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -278,12 +300,11 @@ function go(dir){
 
 /* ---------- header ---------- */
 function drawClock(){
-  const t = now(), d = day(t);
+  const t = now();
   const s = new Date(t).toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).split(' ');
   $('time').innerHTML = esc(s[0]) + '<small>' + esc(s[1] || '') + '</small>';
   $('date').textContent = new Date(t).toLocaleDateString('en-US',{timeZone:TZ,month:'short',day:'numeric'});
   $('wday').textContent = new Date(t).toLocaleDateString('en-US',{timeZone:TZ,weekday:'long'});
-  if (Date.now() - BOOT > 36e5 && ((d.h === 4 && d.m === 0) || Date.now() - BOOT > 26 * 36e5)) location.reload();
 }
 const G = '#f0d79c', C = '#f6ead0';
 const ICON = {
@@ -352,10 +373,34 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
 });
 $('logo').addEventListener('click', e => { e.stopPropagation(); turn(); });
-document.addEventListener('click', () => {
-  const d = document.documentElement;
-  if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => 0);
-});
+/* ---------- start screen ----------
+   Shown until someone clicks or presses OK, and again whenever the page leaves full screen.
+   That press is what lets the page go full screen and turn on the keep-awake video's sound. */
+const root = document.documentElement;
+const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+const fsFn = root.requestFullscreen || root.webkitRequestFullscreen || null;
+let pressed = false, fsTry = 0, fsWorks = !!fsFn && document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
+const startShown = () => !pressed || (fsWorks && !fsEl());
+function updateStart(){ $('start').classList.toggle('on', startShown()); }
+function start(){
+  pressed = true;
+  if (fsWorks && !fsEl()) {
+    const mine = ++fsTry;
+    try {
+      const r = fsFn.call(root);
+      if (r && r.then) r.then(updateStart, () => { fsWorks = false; updateStart(); });
+    } catch (e) { fsWorks = false; }
+    setTimeout(() => { if (fsTry === mine && !fsEl()) { fsWorks = false; updateStart(); } }, 2000);   // nothing happened: this browser can't do full screen, don't ask forever
+  }
+  updateStart();
+}
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { fsTry = 0; updateStart(); wake(); }));
+const NOT_A_START = ['Escape', 'Backspace', 'BrowserBack', 'GoBack', 'Tab', 'Shift', 'Control', 'Alt', 'Meta'];
+['click', 'keydown'].forEach(ev => document.addEventListener(ev, e => {
+  if (!startShown() || (ev === 'keydown' && NOT_A_START.indexOf(e.key) >= 0)) return;
+  e.preventDefault(); e.stopPropagation();   // this press only starts the board
+  start();
+}, true));
 /* ---------- keep the TV awake ----------
    1. Screen Wake Lock, where the browser has it.
    2. A black, silent video that loops forever behind the board: TVs and browsers do not sleep

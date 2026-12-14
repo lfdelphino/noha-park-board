@@ -18,6 +18,10 @@ Wait times are coloured by length: up to 20 min green, up to 40 yellow, up to 60
 
 Arrows: previous/next screen. Select or play/pause: pause. R: turn the board.
 
+## Start screen
+
+Until someone clicks or presses OK on the remote, and again whenever the page leaves full screen, a card asks (in English, Portuguese and Spanish) to click anywhere. That press puts the page in full screen and turns on the keep-awake video's sound. The page no longer reloads itself overnight, since a reload would leave full screen; after an update, reload it once and press OK.
+
 ## Staying awake
 
 The page asks the browser for a screen wake lock and also plays a tiny black, silent video (`docs/awake.mp4`, with `awake.webm` as a fallback) in a loop behind the board, because most TVs and sticks don't go to sleep while a video is playing. It first tries to play with its (silent) sound on, which holds the screen on devices that ignore muted video; where the browser refuses sound without a press, it plays muted and turns the sound on at the first press on the remote (or a click). Add `?debug=1` to the address to see what the browser allows (wake lock, video playing, sound on). The mouse pointer hides after 3 seconds without moving.
