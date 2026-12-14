@@ -10,38 +10,46 @@
 <style>
 :root{--navy:#070d1d;--gold:#d6ad62;--gold2:#f0d79c;--cream:#f6ead0;--mint:#8ef0a7}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:#03060d;overflow:hidden}
+html,body{height:100%;background:#000;overflow:hidden}
+html.idle,html.idle *{cursor:none!important}
+/* keep-awake video: black, silent, behind the board (see keepAwake) */
+#awake{position:fixed;left:0;top:0;width:100%;height:100%;object-fit:fill;background:#000;pointer-events:none;z-index:0}
 body{font-family:Montserrat,"Segoe UI",Arial,sans-serif;color:var(--cream);-webkit-font-smoothing:antialiased}
-#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:50% 50%;overflow:hidden;
-  background:radial-gradient(ellipse at 50% 0%,#14213f 0%,#0a1328 45%,var(--navy) 80%);display:flex;flex-direction:column;padding:44px 44px 40px}
+#stage{position:absolute;left:50%;top:50%;z-index:1;width:1080px;height:1920px;transform-origin:50% 50%;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,#14213f 0%,#0a1328 45%,var(--navy) 80%);display:flex;flex-direction:column;padding:62px 44px 40px}
 #frame{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
-header{flex:none;text-align:center;position:relative}
-#fan{display:block;margin:0 auto;width:170px;height:76px}
-.brand{display:flex;align-items:center;justify-content:center;margin-top:4px}
+header{flex:none;text-align:center}
+.brand{display:flex;align-items:center;justify-content:center}
 .brand i{flex:1;height:3px;background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold))}
 .brand i:last-child{background:linear-gradient(270deg,transparent,var(--gold) 30%,var(--gold))}
-#logo{height:72px;margin:0 34px;cursor:pointer}
-h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:14px;
+#logo{height:78px;margin:0 34px;cursor:pointer}
+h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:16px;
   background:linear-gradient(180deg,#fff7e4 0%,var(--cream) 55%,#e3cc9c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-#info{display:flex;align-items:center;justify-content:center;margin:22px 0 26px;white-space:nowrap}
-#info .d{width:11px;height:11px;background:var(--gold);transform:rotate(45deg);margin:0 26px;flex:none}
-#time{font:700 54px/1 Montserrat,sans-serif;color:var(--cream)}
-#time small{font-size:26px;margin-left:6px;color:var(--gold2)}
-#date{font:700 30px/1 Cinzel,Georgia,serif;letter-spacing:.12em;color:var(--gold2);text-transform:uppercase}
-#wx{display:flex;align-items:center;font:700 32px/1 Montserrat,sans-serif}
-#wx svg{width:50px;height:50px;margin-right:10px}
-#wx small{font:600 24px/1 Montserrat,sans-serif;color:var(--gold2);margin-left:12px}
-#parks{flex:1;min-height:0;display:flex;flex-direction:column;transition:opacity .45s}
-#parks.fade{opacity:0}
+
+/* time | date | weather: three equal cells, same type, gold captions */
+#info{display:flex;margin:26px 0 30px}
+#info>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+#info>div+div{border-left:2px solid rgba(214,173,98,.55)}
+#info .v{display:flex;align-items:center;height:58px;font:700 54px/1 Montserrat,sans-serif;color:var(--cream);white-space:nowrap}
+#info .v small{font-size:28px;margin-left:8px;color:var(--gold2)}
+#info .v svg{width:54px;height:54px;margin-right:12px}
+#info .c{margin-top:12px;font:700 20px/1 Cinzel,Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2);white-space:nowrap}
+
+#parks{position:relative;flex:1;min-height:0}
+.screen{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column}
 .park{flex:1;min-height:0;display:flex;flex-direction:column}
 .park+.park{margin-top:22px}
-.banner{position:relative;flex:none;height:224px;margin:0 -16px;overflow:hidden;border-top:2px solid rgba(214,173,98,.55);border-bottom:2px solid rgba(214,173,98,.55)}
-.banner svg{position:absolute;left:0;top:0;width:100%;height:100%}
-.banner .tx{position:absolute;left:44px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;max-width:62%}
-.banner h2{font:800 60px/1.02 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--cream);text-shadow:0 3px 14px rgba(0,0,0,.75)}
-.banner p{font:700 24px/1 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin-top:12px;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.banner{position:relative;flex:none;height:280px;margin:0 -16px;overflow:hidden;background:linear-gradient(90deg,#0a1430,#101c3d);
+  border-top:2px solid rgba(214,173,98,.6);border-bottom:2px solid rgba(214,173,98,.6)}
+.banner img{position:absolute;right:0;top:0;width:64%;height:100%;object-fit:cover;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
+.banner .tx{position:absolute;left:44px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;max-width:60%}
+.banner h2{font:800 62px/1.02 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--cream);text-shadow:0 3px 16px rgba(0,0,0,.85)}
+.banner p{font:700 24px/1 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin-top:14px;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+.banner .cr{position:absolute;right:12px;bottom:8px;font:600 12px/1 Montserrat,sans-serif;color:#fff;opacity:.55;text-shadow:0 1px 3px #000}
 .rides{flex:1;min-height:0;overflow:hidden;padding:4px 6px 0}
-.row{height:var(--rh,80px);display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid rgba(214,173,98,.5)}
+.row{position:relative;height:var(--rh,80px);display:flex;align-items:center;justify-content:space-between}
+.row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(214,173,98,.5);transform-origin:0 50%}
 .row .n{flex:1;min-width:0;font:700 37px/1.1 Montserrat,sans-serif;color:#fbf3e2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .n.l{font-size:31px}
 .row .w{flex:none;margin-left:22px;font:800 46px/1 Montserrat,sans-serif;color:var(--mint)}
@@ -52,58 +60,59 @@ h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:14px;
 #foot i{flex:1;height:2px;background:linear-gradient(90deg,transparent,var(--gold))}
 #foot i:last-child{background:linear-gradient(270deg,transparent,var(--gold))}
 #dots{display:flex;align-items:center;margin:0 26px}
-#dots b{width:12px;height:12px;border:2px solid var(--gold);transform:rotate(45deg);margin:0 9px}
+#dots b{width:12px;height:12px;border:2px solid var(--gold);transform:rotate(45deg);margin:0 9px;transition:background-color .5s}
 #dots b.on{background:var(--gold2)}
 #note{font:700 22px/1 Cinzel,Georgia,serif;letter-spacing:.2em;color:var(--gold2);text-transform:uppercase;margin:0 18px}
 #note:empty{display:none}
-@media (prefers-reduced-motion:reduce){#parks{transition:none}}
+
+/* transitions: the old screen lifts away, the new one comes in piece by piece */
+.screen.out{animation:out .55s ease-in forwards}
+@keyframes out{to{opacity:0;transform:translateY(-36px)}}
+.in .banner{animation:bannerIn .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--p) * .28s)}
+@keyframes bannerIn{from{opacity:0;transform:translateX(70px)}}
+.in .banner img{animation:zoom 16s ease-out both}
+@keyframes zoom{from{transform:scale(1.14)}to{transform:scale(1.02)}}
+.in .tx{animation:txIn .8s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--p) * .28s + .25s)}
+@keyframes txIn{from{opacity:0;transform:translateX(-50px)}}
+.in .row{animation:rowIn .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--p) * .28s + .45s + var(--i) * .08s)}
+@keyframes rowIn{from{opacity:0;transform:translateY(22px)}}
+.in .row::after{animation:line .7s ease-out both;animation-delay:calc(var(--p) * .28s + .55s + var(--i) * .08s)}
+@keyframes line{from{transform:scaleX(0)}}
+.in .row .w{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--p) * .28s + .7s + var(--i) * .08s)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){.screen.out,.in .banner,.in .banner img,.in .tx,.in .row,.in .row::after,.in .row .w{animation:none}}
 </style>
 </head>
 <body>
+<video id="awake" muted loop playsinline autoplay preload="auto" aria-hidden="true"><source src="awake.mp4" type="video/mp4"><source src="awake.webm" type="video/webm"></video>
 <div id="stage">
   <svg id="frame" viewBox="0 0 1080 1920" aria-hidden="true"></svg>
   <header>
-    <svg id="fan" viewBox="0 0 170 76" aria-hidden="true"></svg>
     <div class="brand"><i></i><img id="logo" src="noha-gold.png" alt="Noha"><i></i></div>
     <h1>WAIT TIMES</h1>
-    <div id="info"><span id="time"></span><span class="d"></span><span id="date"></span><span class="d"></span><span id="wx"></span></div>
+    <div id="info">
+      <div><div class="v" id="time"></div><div class="c">Orlando</div></div>
+      <div><div class="v" id="date"></div><div class="c" id="wday"></div></div>
+      <div><div class="v" id="wx"></div><div class="c" id="wxc"></div></div>
+    </div>
   </header>
   <main id="parks"></main>
   <div id="foot"><i></i><span id="dots"></span><span id="note"></span><i></i></div>
 </div>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0a1633"/><stop offset=".42" stop-color="#26346f"/>
-      <stop offset=".7" stop-color="#6a4b8e"/><stop offset=".9" stop-color="#d98b6c"/><stop offset="1" stop-color="#f4b87c"/>
-    </linearGradient>
-    <linearGradient id="dusk" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#070d1d" stop-opacity=".85"/><stop offset=".45" stop-color="#070d1d" stop-opacity=".25"/><stop offset="1" stop-color="#070d1d" stop-opacity="0"/>
-    </linearGradient>
-    <radialGradient id="glow"><stop offset="0" stop-color="#ffd59a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd59a" stop-opacity="0"/></radialGradient>
-    <linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeed3"/><stop offset="1" stop-color="#c79f74"/></linearGradient>
-    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a6fd0"/><stop offset="1" stop-color="#1f3478"/></linearGradient>
-    <radialGradient id="silver" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#c4cbd8"/><stop offset="1" stop-color="#5d6680"/></radialGradient>
-    <radialGradient id="earth" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#5f93d8"/><stop offset=".6" stop-color="#1d4a93"/><stop offset="1" stop-color="#0b1d44"/></radialGradient>
-    <radialGradient id="planet" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".55" stop-color="#d98f6a"/><stop offset="1" stop-color="#6b2f74"/></radialGradient>
-    <linearGradient id="goldg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6dfa4"/><stop offset="1" stop-color="#c3913f"/></linearGradient>
-    <linearGradient id="sand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9c3a0"/><stop offset="1" stop-color="#9b6e57"/></linearGradient>
-  </defs>
-</svg>
-
 <script>
 {
 const TZ = 'America/New_York';
 const API = 'https://api.themeparks.wiki/v1/entity/';
+/* pos: which part of the photo stays in view; w: photo width (default 64%); cr: photo credit (see README) */
 const ALL = [
-  {k:'mk',   id:'75ea578a-adc8-4116-a54d-dccb60765ef9', n:'Magic Kingdom',        art:'castle'},
-  {k:'usf',  id:'eb3f4560-2383-4a36-9152-6b3e5ed6bc57', n:'Universal Studios',    art:'globe'},
-  {k:'epcot',id:'47f90d2c-e191-4239-a466-5892ef59a88b', n:'EPCOT',                art:'sphere'},
-  {k:'ioa',  id:'267615cc-8943-4c2a-ae2c-5da728ca591f', n:'Islands of Adventure', art:'lighthouse'},
-  {k:'hs',   id:'288747d1-8b4f-4a64-867e-ea7c9b27bad8', n:'Hollywood Studios',    art:'tower'},
-  {k:'epic', id:'12dbb85b-265f-44e6-bccf-f1faa17211fc', n:'Epic Universe',        art:'planet'},
-  {k:'ak',   id:'1c84a229-8862-4648-9c71-378ddd2c7693', n:'Animal Kingdom',       art:'tree'}
+  {k:'mk',   id:'75ea578a-adc8-4116-a54d-dccb60765ef9', n:'Magic Kingdom',        pos:'50% 55%', w:'44%', cr:'Dancorona21 · CC BY-SA 4.0'},
+  {k:'usf',  id:'eb3f4560-2383-4a36-9152-6b3e5ed6bc57', n:'Universal Studios',    pos:'50% 18%', cr:'Chad Sparkes · CC BY 2.0'},
+  {k:'epcot',id:'47f90d2c-e191-4239-a466-5892ef59a88b', n:'EPCOT',                pos:'50% 48%', cr:'Benjamin D. Esham · CC BY-SA 4.0'},
+  {k:'ioa',  id:'267615cc-8943-4c2a-ae2c-5da728ca591f', n:'Islands of Adventure', pos:'50% 30%', cr:'mabecerra · CC BY 2.0'},
+  {k:'hs',   id:'288747d1-8b4f-4a64-867e-ea7c9b27bad8', n:'Hollywood Studios',    pos:'45% 28%', cr:'Haydn Blackey · CC BY-SA 2.0'},
+  {k:'epic', id:'12dbb85b-265f-44e6-bccf-f1faa17211fc', n:'Epic Universe',        pos:'50% 35%', cr:'Gfgbeach · CC0'},
+  {k:'ak',   id:'1c84a229-8862-4648-9c71-378ddd2c7693', n:'Animal Kingdom',       pos:'50% 40%', cr:'Eden, Janine and Jim · CC BY 2.0'}
 ];
 
 const q = new URLSearchParams(location.search);
@@ -117,6 +126,9 @@ const BOOT = Date.now();
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const state = {live:{}, liveAt:{}, sched:{}, wx:null, failed:0};
+
+/* preload the photos so a screen never comes in half drawn */
+PARKS.forEach(p => { const i = new Image(); i.src = 'img/' + p.k + '.jpg'; });
 
 /* ---------- time helpers (always Orlando time) ---------- */
 function day(ms){
@@ -192,86 +204,6 @@ function model(p){
   return {p:p, open:open, label:label, rides:rides, down:down, nextOp:nextOp, sched:S};
 }
 
-/* ---------- banner art: dusk sky, treeline, one landmark on the right ---------- */
-const STARS = [[60,22],[130,48],[210,18],[300,40],[380,14],[460,34],[540,20],[600,52],[650,16],[720,38],[960,22],[990,60],[30,70],[250,66],[420,58]];
-function palm(x, h, s, lean){
-  const top = 225 - h, tx = x + lean;
-  let f = '';
-  [[-1,-.2],[-1,.35],[1,-.2],[1,.35],[-.35,-.9],[.35,-.9]].forEach(d => {
-    const ex = tx + d[0] * 34 * s, ey = top + d[1] * 22 * s + 10 * s;
-    f += '<path d="M' + tx + ' ' + top + ' Q' + (tx + d[0] * 18 * s) + ' ' + (top - 14 * s) + ' ' + ex + ' ' + ey + '" stroke="#050a17" stroke-width="' + (5 * s) + '" fill="none" stroke-linecap="round"/>';
-  });
-  return '<path d="M' + x + ' 225 Q' + (x + lean * .3) + ' ' + (225 - h * .5) + ' ' + tx + ' ' + top + '" stroke="#050a17" stroke-width="' + (5 * s) + '" fill="none"/>' + f;
-}
-function tower(x, w, top, roof, base){
-  return '<rect x="' + x + '" y="' + top + '" width="' + w + '" height="' + (base - top) + '" fill="url(#stone)"/>' +
-    '<polygon points="' + (x - 3) + ',' + top + ' ' + (x + w / 2) + ',' + (top - roof) + ' ' + (x + w + 3) + ',' + top + '" fill="url(#roof)"/>' +
-    '<line x1="' + (x + w / 2) + '" y1="' + (top - roof) + '" x2="' + (x + w / 2) + '" y2="' + (top - roof - 10) + '" stroke="#f0d79c" stroke-width="2"/>';
-}
-function windows(x0, y0, cols, rows, dx, dy){
-  let s = '';
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
-    if ((r * 7 + c * 3) % 5) s += '<rect x="' + (x0 + c * dx) + '" y="' + (y0 + r * dy) + '" width="5" height="8" rx="1" fill="#ffd98a" opacity=".9"/>';
-  return s;
-}
-const ART = {
-  castle: () => '<ellipse cx="820" cy="150" rx="170" ry="110" fill="url(#glow)"/>' +
-    '<rect x="738" y="150" width="164" height="75" fill="url(#stone)"/>' +
-    tower(745, 22, 118, 46, 225) + tower(873, 22, 118, 46, 225) + tower(772, 18, 98, 40, 160) + tower(850, 18, 98, 40, 160) +
-    tower(793, 54, 92, 64, 160) + tower(812, 16, 70, 34, 92) +
-    '<path d="M800 225 v-30 a20 20 0 0 1 40 0 v30z" fill="#7a5a44"/>' + windows(752, 160, 3, 2, 10, 18) + windows(850, 160, 3, 2, 10, 18) + windows(806, 104, 3, 2, 12, 20),
-  sphere: () => '<ellipse cx="820" cy="120" rx="160" ry="120" fill="url(#glow)" opacity=".7"/>' +
-    '<path d="M770 225 L800 190 M870 225 L840 190 M820 225 L820 196" stroke="#1a2238" stroke-width="10"/>' +
-    '<circle cx="820" cy="115" r="86" fill="url(#silver)"/>' +
-    '<g stroke="#6b7591" stroke-width="1.4" opacity=".75" fill="none">' +
-    [-60,-40,-20,0,20,40,60].map(o => '<path d="M' + (820 + o - 80) + ' ' + (115 - 60) + ' L' + (820 + o + 80) + ' ' + (115 + 60) + '"/><path d="M' + (820 + o + 80) + ' ' + (115 - 60) + ' L' + (820 + o - 80) + ' ' + (115 + 60) + '"/>').join('') +
-    [55,85,115,145,175].map(y => '<line x1="734" y1="' + y + '" x2="906" y2="' + y + '"/>').join('') + '</g>' +
-    '<circle cx="820" cy="115" r="86" fill="none" stroke="#f0d79c" stroke-width="2" opacity=".6"/>',
-  tower: () => '<ellipse cx="830" cy="130" rx="150" ry="110" fill="url(#glow)" opacity=".7"/>' +
-    '<rect x="770" y="92" width="120" height="133" fill="url(#sand)"/><rect x="792" y="52" width="76" height="44" fill="url(#sand)"/>' +
-    '<polygon points="786,52 830,18 874,52" fill="#8a4f3d"/><polygon points="764,92 790,74 870,74 896,92" fill="#8a4f3d"/>' +
-    '<rect x="812" y="58" width="36" height="12" fill="#ffd98a" opacity=".85"/>' + windows(782, 104, 8, 6, 13, 19) +
-    '<rect x="880" y="96" width="10" height="70" fill="#070d1d" opacity=".55"/>',
-  tree: () => '<ellipse cx="820" cy="110" rx="170" ry="115" fill="url(#glow)" opacity=".55"/>' +
-    '<path d="M800 225 C805 180 790 150 812 112 L828 112 C850 150 835 180 842 225z" fill="#3b2a22"/>' +
-    [[820,92,62],[770,110,40],[870,108,42],[795,70,38],[850,66,40],[820,52,34],[745,128,26],[898,126,28]].map(c =>
-      '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="#173a2b"/>').join('') +
-    [[805,60,14],[848,52,12],[780,98,12],[868,92,13],[826,82,10]].map(c => '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '" fill="#2f6b4a" opacity=".85"/>').join('') +
-    '<path d="M810 160 q10 -14 20 0 M805 188 q14 -12 28 0" stroke="#c9a36a" stroke-width="2" fill="none" opacity=".7"/>',
-  globe: () => '<ellipse cx="820" cy="120" rx="170" ry="120" fill="url(#glow)" opacity=".75"/>' +
-    '<rect x="776" y="200" width="88" height="25" fill="#1a2238"/><ellipse cx="820" cy="214" rx="120" ry="14" fill="#cfe2ff" opacity=".18"/>' +
-    '<circle cx="820" cy="110" r="84" fill="url(#earth)"/>' +
-    '<g fill="none" stroke="#f0cf8a" stroke-width="2" opacity=".7">' +
-    [-56,-28,0,28,56].map(y => '<ellipse cx="820" cy="' + (110 + y) + '" rx="' + Math.sqrt(84 * 84 - y * y).toFixed(1) + '" ry="7"/>').join('') +
-    [20,45,70].map(rx => '<ellipse cx="820" cy="110" rx="' + rx + '" ry="84"/>').join('') + '</g>' +
-    '<ellipse cx="820" cy="110" rx="118" ry="26" fill="none" stroke="url(#goldg)" stroke-width="8" transform="rotate(-14 820 110)"/>' +
-    palm(700, 120, 1, -10) + palm(955, 135, 1.1, 12) + palm(985, 100, .9, 8),
-  lighthouse: () => '<polygon points="828,64 1000,24 1000,104" fill="#ffe3a0" opacity=".22"/><polygon points="812,64 640,30 640,98" fill="#ffe3a0" opacity=".14"/>' +
-    '<circle cx="820" cy="64" r="44" fill="url(#glow)"/>' +
-    '<polygon points="796,225 808,86 832,86 844,225" fill="#efe2c6"/>' +
-    '<g fill="#9b4a38"><polygon points="800,180 840,180 842,200 798,200"/><polygon points="804,130 836,130 838,148 802,148"/></g>' +
-    '<rect x="804" y="70" width="32" height="18" fill="#ffd98a"/><path d="M800 70 h40 l-6 -12 h-28z" fill="#5b3a2e"/><rect x="798" y="86" width="44" height="5" fill="#5b3a2e"/>' +
-    '<path d="M760 225 q30 -26 60 -14 q34 -18 66 14z" fill="#0d1426"/>' + palm(915, 120, 1, 10) + palm(705, 95, .9, -8),
-  planet: () => '<ellipse cx="820" cy="110" rx="170" ry="120" fill="url(#glow)" opacity=".55"/>' +
-    '<ellipse cx="820" cy="110" rx="150" ry="44" fill="none" stroke="#f0d79c" stroke-width="1.5" opacity=".45" transform="rotate(-10 820 110)"/>' +
-    '<circle cx="820" cy="110" r="66" fill="url(#planet)"/>' +
-    '<ellipse cx="820" cy="110" rx="110" ry="22" fill="none" stroke="url(#goldg)" stroke-width="9" transform="rotate(-10 820 110)"/>' +
-    '<circle cx="700" cy="70" r="13" fill="#e8dcff"/><circle cx="945" cy="160" r="9" fill="#ffd9a8"/><circle cx="930" cy="48" r="5" fill="#fff"/>' +
-    '<path d="M640 60 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z" fill="#fff3c8"/>'
-};
-function banner(m){
-  const stars = STARS.map(s => '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="1.6" fill="#fff" opacity=".7"/>').join('');
-  return '<svg viewBox="0 0 1000 240" preserveAspectRatio="xMaxYMax slice">' +
-    '<rect width="1000" height="240" fill="url(#sky)"/>' + stars +
-    '<ellipse cx="300" cy="120" rx="260" ry="26" fill="#1b2452" opacity=".55"/><ellipse cx="560" cy="88" rx="180" ry="18" fill="#2a2f63" opacity=".5"/>' +
-    '<ellipse cx="420" cy="160" rx="300" ry="20" fill="#e39a7a" opacity=".18"/>' +
-    ART[m.p.art]() +
-    '<path d="M0 240 V214 q30 -18 60 -4 q40 -22 80 -2 q36 -16 70 0 q50 -20 100 0 q40 -14 80 0 q60 -24 120 0 q40 -12 80 0 q50 -18 100 0 q40 -14 80 0 q60 -20 120 0 q40 -12 110 -2 V240z" fill="#050a17"/>' +
-    [80,150,240,330].map((x,i) => '<circle cx="' + x + '" cy="' + (222 - i % 2 * 4) + '" r="2.2" fill="#ffd98a"/>').join('') +
-    '<rect width="1000" height="240" fill="url(#dusk)"/></svg>' +
-    '<div class="tx"><h2>' + esc(m.p.n) + '</h2>' + (m.label ? '<p>' + esc(m.label) + '</p>' : '') + '</div>';
-}
-
 /* ---------- rows ---------- */
 function row(name, val, cls){
   return '<div class="row"><div class="n' + (name.length > 26 ? ' l' : '') + '">' + esc(name) + '</div><div class="w' + (cls ? ' ' + cls : '') + '">' + val + '</div></div>';
@@ -281,16 +213,23 @@ function rows(m, n){
   if (m.open) {
     m.rides.slice(0, n).forEach(r => out.push(row(r.n, r.w + ' <small>min</small>')));
     m.down.slice(0, Math.max(0, n - out.length)).forEach(d => out.push(row(d, 'Down', 'down')));
-    return out.join('');
+    return out;
   }
   const nx = m.nextOp;
-  if (!state.live[m.p.k] && !m.sched.length) return row('Loading wait times', '…', 'g');
-  if (!nx) return row('Closed', '', 'g');
+  if (!state.live[m.p.k] && !m.sched.length) return [row('Loading wait times', '…', 'g')];
+  if (!nx) return [row('Closed', '', 'g')];
   out.push(row('Opens ' + (dayWord(T(nx)[0]) || 'today'), hm(T(nx)[0]), 'g'));
   m.sched.filter(e => e.date === nx.date).sort((a,b) => T(a)[0] - T(b)[0]).forEach(e => {
     out.push(row(e.type === 'OPERATING' ? 'Park hours' : EV(e), hm(T(e)[0]) + ' – ' + hm(T(e)[1]), 'g'));
   });
-  return out.slice(0, n).join('');
+  return out.slice(0, n);
+}
+function fill(sec, m){
+  const box = sec.querySelector('.rides'), h = box.clientHeight, n = Math.max(1, Math.floor(h / 80));
+  box.style.setProperty('--rh', m.open && m.rides.length + m.down.length >= n ? Math.min(100, h / n) + 'px' : '80px');
+  box.innerHTML = rows(m, n).map((r, i) => r.replace('<div class="row"', '<div class="row" style="--i:' + i + '"')).join('');
+  const p = sec.querySelector('.banner p');
+  if (p) p.textContent = m.label;
 }
 
 /* ---------- screens: two parks at a time ---------- */
@@ -301,21 +240,33 @@ function screens(){
 }
 let cur = 0, t0 = Date.now(), paused = false;
 
-function render(fade){
+function render(anim){
   const sc = screens();
   if (cur >= sc.length) cur = 0;
-  const pair = sc[cur], box = $('parks');
-  box.innerHTML = pair.map(m => '<section class="park">' + '<div class="banner">' + banner(m) + '</div><div class="rides"></div></section>').join('');
-  const secs = box.querySelectorAll('.rides');
-  pair.forEach((m, i) => {
-    const h = secs[i].clientHeight, n = Math.max(1, Math.floor(h / 80));
-    if (m.open && m.rides.length + m.down.length >= n) secs[i].style.setProperty('--rh', Math.min(100, h / n) + 'px');
-    secs[i].innerHTML = rows(m, n);
-  });
+  const pair = sc[cur], box = $('parks'), keys = pair.map(m => m.p.k).join(',');
+  const old = box.querySelector('.screen:not(.out)');
   $('dots').innerHTML = sc.length > 1 ? sc.map((s, i) => '<b' + (i === cur ? ' class="on"' : '') + '></b>').join('') : '';
   const newest = Math.max.apply(null, PARKS.map(p => state.liveAt[p.k] || 0));
   $('note').textContent = state.failed >= 2 ? 'Offline · retrying' : newest && Date.now() - newest > 20 * 6e4 ? 'Times from ' + hm(newest) : '';
-  if (fade) { box.classList.add('fade'); setTimeout(() => box.classList.remove('fade'), 30); }
+  if (!anim && old && old.dataset.keys === keys) {   // fresh data for the same parks: update in place, no animation
+    const secs = old.querySelectorAll('.park');
+    pair.forEach((m, i) => fill(secs[i], m));
+    return;
+  }
+  const el = document.createElement('div');
+  el.className = 'screen' + (anim ? ' in' : '');
+  el.dataset.keys = keys;
+  el.innerHTML = pair.map((m, i) => '<section class="park" style="--p:' + i + '"><div class="banner">' +
+    '<img src="img/' + m.p.k + '.jpg" alt="" style="object-position:' + m.p.pos + (m.p.w ? ';width:' + m.p.w : '') + '">' +
+    '<div class="tx"><h2>' + esc(m.p.n) + '</h2><p></p></div><div class="cr">Photo: ' + esc(m.p.cr) + '</div></div>' +
+    '<div class="rides"></div></section>').join('');
+  box.appendChild(el);
+  const secs = el.querySelectorAll('.park');
+  pair.forEach((m, i) => fill(secs[i], m));
+  if (old) {
+    if (anim) { old.classList.add('out'); setTimeout(() => old.remove(), 600); }
+    else old.remove();
+  }
 }
 function go(dir){
   const n = screens().length;
@@ -327,7 +278,8 @@ function drawClock(){
   const t = now(), d = day(t);
   const s = new Date(t).toLocaleTimeString('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).split(' ');
   $('time').innerHTML = esc(s[0]) + '<small>' + esc(s[1] || '') + '</small>';
-  $('date').textContent = new Date(t).toLocaleDateString('en-US',{timeZone:TZ,weekday:'short',month:'short',day:'numeric'});
+  $('date').textContent = new Date(t).toLocaleDateString('en-US',{timeZone:TZ,month:'short',day:'numeric'});
+  $('wday').textContent = new Date(t).toLocaleDateString('en-US',{timeZone:TZ,weekday:'long'});
   if (Date.now() - BOOT > 36e5 && ((d.h === 4 && d.m === 0) || Date.now() - BOOT > 26 * 36e5)) location.reload();
 }
 const G = '#f0d79c', C = '#f6ead0';
@@ -343,11 +295,13 @@ function drawWx(){
   if (!w || !w.current) return;
   const c = w.current.weather_code;
   const ic = c <= 1 ? 'sun' : c <= 3 ? 'part' : c >= 95 ? 'storm' : (c >= 51 && c <= 67) || (c >= 80 && c <= 82) ? 'rain' : 'cloud';
+  const hi = w.daily && w.daily.temperature_2m_max ? Math.round(w.daily.temperature_2m_max[0]) : null;
   const rain = w.daily && w.daily.precipitation_probability_max ? w.daily.precipitation_probability_max[0] : null;
-  $('wx').innerHTML = ICON[ic] + Math.round(w.current.temperature_2m) + '°' + (rain != null && rain >= 20 ? '<small>Rain ' + rain + '%</small>' : '');
+  $('wx').innerHTML = ICON[ic] + Math.round(w.current.temperature_2m) + '°';
+  $('wxc').textContent = (hi != null ? 'High ' + hi + '°' : '') + (rain != null && rain >= 20 ? ' · Rain ' + rain + '%' : '');
 }
 
-/* ---------- art-deco frame and fan ---------- */
+/* ---------- art-deco frame ---------- */
 function drawFrame(){
   const s = 26, a = 16, b = 30, W = 1080, H = 1920;
   const notch = (x0, y0, x1, y1, k) => 'M' + (x0 + k) + ' ' + y0 + 'H' + (x1 - k) + 'V' + (y0 + k) + 'H' + x1 + 'V' + (y1 - k) + 'H' + (x1 - k) + 'V' + y1 +
@@ -358,13 +312,6 @@ function drawFrame(){
   });
   $('frame').innerHTML = '<rect x="' + a + '" y="' + a + '" width="' + (W - 2 * a) + '" height="' + (H - 2 * a) + '" fill="none" stroke="#d6ad62" stroke-width="3"/>' +
     '<path d="' + notch(b, b, W - b, H - b, s) + '" fill="none" stroke="#d6ad62" stroke-width="1.5" opacity=".85"/>' + corners;
-  let rays = '';
-  for (let i = 0; i < 11; i++) {
-    const ang = Math.PI + (i + .5) * Math.PI / 11, d = .07, r = i % 2 ? 58 : 72, cx = 85, cy = 74;
-    rays += '<polygon points="' + cx + ',' + cy + ' ' + (cx + r * Math.cos(ang - d)).toFixed(1) + ',' + (cy + r * Math.sin(ang - d)).toFixed(1) + ' ' +
-      (cx + r * Math.cos(ang + d)).toFixed(1) + ',' + (cy + r * Math.sin(ang + d)).toFixed(1) + '" fill="url(#goldg)"/>';
-  }
-  $('fan').innerHTML = rays;
 }
 
 /* ---------- turning the board for a sideways TV ---------- */
@@ -406,16 +353,45 @@ document.addEventListener('click', () => {
   const d = document.documentElement;
   if (!document.fullscreenElement && d.requestFullscreen) d.requestFullscreen().catch(() => 0);
 });
+/* ---------- keep the TV awake ----------
+   1. Screen Wake Lock, where the browser has it.
+   2. A black, silent video that loops forever behind the board: TVs and browsers do not sleep
+      while a video plays. It starts muted (allowed without a click); after the first remote
+      press or click it unmutes, because a video with sound (silent here) holds the screen even
+      where muted video does not. */
 let lock = null;
 function wake(){
   if (navigator.wakeLock && document.visibilityState === 'visible' && !lock)
     navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener('release', () => { lock = null; }); }, () => 0);
 }
 document.addEventListener('visibilitychange', wake);
+const vid = $('awake');
+function keepAwake(gesture){
+  wake();
+  if (gesture && vid.muted) { vid.muted = false; vid.volume = 1; }
+  if (vid.paused || vid.ended) {
+    const p = vid.play();
+    if (p && p.catch) p.catch(() => { vid.muted = true; vid.play().catch(() => 0); });   // sound refused: stay muted
+  }
+}
+vid.addEventListener('ended', () => { vid.currentTime = 0; keepAwake(false); });
+['keydown', 'click', 'pointerdown'].forEach(ev => document.addEventListener(ev, () => keepAwake(true), true));
+setInterval(() => keepAwake(false), 20000);
+
+/* ---------- hide the mouse pointer after 3 s without moving ---------- */
+let mx = -1, my = -1, hideT = 0;
+document.documentElement.classList.add('idle');
+document.addEventListener('mousemove', e => {
+  if (e.clientX === mx && e.clientY === my) return;   // Chrome sends moves when the page changes under a still pointer
+  mx = e.clientX; my = e.clientY;
+  document.documentElement.classList.remove('idle');
+  clearTimeout(hideT);
+  hideT = setTimeout(() => document.documentElement.classList.add('idle'), 3000);
+});
 
 /* ---------- start ---------- */
 addEventListener('resize', fit);
-drawFrame(); fit(); drawClock(); wake(); render(false);
+drawFrame(); fit(); drawClock(); keepAwake(false); render(true);
 loadSched(); loadLive(); loadWx();
 setInterval(loadLive, 5 * 6e4);
 setInterval(loadSched, 60 * 6e4);
