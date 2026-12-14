@@ -382,6 +382,17 @@ function keepAwake(gesture){
   }
 }
 vid.addEventListener('ended', () => { vid.currentTime = 0; keepAwake(false); });
+vid.addEventListener('pause', () => setTimeout(() => keepAwake(false), 1000));   // something paused it: play again
+/* tell the TV a media session is playing; some TVs only stay awake for that */
+let session = 'not supported';
+if ('mediaSession' in navigator) {
+  try {
+    if (window.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({title: 'Noha Wait Times', artist: 'Orlando parks'});
+    navigator.mediaSession.playbackState = 'playing';
+    ['pause', 'stop'].forEach(a => { try { navigator.mediaSession.setActionHandler(a, () => keepAwake(false)); } catch (e) {} });
+    session = 'playing';
+  } catch (e) { session = 'error: ' + (e && e.name || e); }
+}
 ['keydown', 'click', 'pointerdown'].forEach(ev => document.addEventListener(ev, () => keepAwake(true), true));
 setInterval(() => keepAwake(false), 20000);
 if (q.get('debug')) {
@@ -393,6 +404,7 @@ if (q.get('debug')) {
     const ago = ms => ms ? Math.round((Date.now() - ms) / 1000) + ' s ago' : 'never';
     dbg.textContent = 'Wake lock: ' + lockState +
       '\nVideo: ' + (vid.paused ? 'PAUSED' : 'playing') + ', ' + (vid.muted ? 'muted' : 'sound on') + ', ' + (vid.currentSrc.split('/').pop() || 'no file') + ', t=' + vid.currentTime.toFixed(1) + (vid.error ? ', error ' + vid.error.code : '') +
+      '\nMedia session: ' + session + ' · full screen: ' + (document.fullscreenElement ? 'yes' : 'no') +
       '\nPage open: ' + Math.round((Date.now() - up) / 60000) + ' min · last press: ' + ago(lastKey) +
       '\n' + navigator.userAgent;
   }, 1000);
