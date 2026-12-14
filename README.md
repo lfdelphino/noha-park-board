@@ -10,6 +10,9 @@ Live wait times for the Orlando theme parks (Disney and Universal), laid out for
 - `?rotate=90` / `270` / `0` / `180` turns the board. Without it, a landscape screen is turned 90°. Tapping the Noha logo (or pressing R) changes it, and the choice is remembered.
 - `?parks=mk,usf,epcot,ioa,hs,epic,ak` picks which parks to show.
 - `?dwell=15` sets the seconds per screen.
+- `?debug=1` shows a small panel with what the browser allows for staying awake.
+
+Wait times are coloured by length: up to 20 min green, up to 40 yellow, up to 60 orange, longer red.
 
 ## Remote / keyboard
 
@@ -17,7 +20,7 @@ Arrows: previous/next screen. Select or play/pause: pause. R: turn the board.
 
 ## Staying awake
 
-The page asks the browser for a screen wake lock and also plays a tiny black, silent video (`docs/awake.mp4`, with `awake.webm` as a fallback) in a loop behind the board, because most TVs and sticks don't go to sleep while a video is playing. The video starts muted; the first press on the remote (or a click) turns its silent sound on, which holds the screen on devices that ignore muted video. The mouse pointer hides after 3 seconds without moving.
+The page asks the browser for a screen wake lock and also plays a tiny black, silent video (`docs/awake.mp4`, with `awake.webm` as a fallback) in a loop behind the board, because most TVs and sticks don't go to sleep while a video is playing. It first tries to play with its (silent) sound on, which holds the screen on devices that ignore muted video; where the browser refuses sound without a press, it plays muted and turns the sound on at the first press on the remote (or a click). Add `?debug=1` to the address to see what the browser allows (wake lock, video playing, sound on). The mouse pointer hides after 3 seconds without moving.
 
 ## Photo credits
 
@@ -26,9 +29,9 @@ All photos are freely licensed and were resized for the banners.
 | Park | Photo | Author | License |
 |---|---|---|---|
 | Magic Kingdom | [Cinderella's Castle at Night](https://commons.wikimedia.org/wiki/File:Cinderella%27s_Castle_at_Night.jpg) | Dancorona21 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| EPCOT | [Spaceship Earth at night](https://commons.wikimedia.org/wiki/File:Spaceship_Earth_at_night.jpg) | Benjamin D. Esham | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| EPCOT | [Spaceship Earth At Night](https://www.flickr.com/photos/12508217@N08/8165661053) | Sam Howzit | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | Animal Kingdom | [Tree of Life](https://commons.wikimedia.org/wiki/File:Tree_of_Life_(49560198253).jpg) | Eden, Janine and Jim | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | Hollywood Studios | [Tower of Terror](https://www.flickr.com/photos/54549113@N00/36082020781) | Haydn Blackey | [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
 | Universal Studios | [Universal globe](https://www.flickr.com/photos/113086034@N04/16322716919) | Chad Sparkes | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
-| Islands of Adventure | [Hogwarts castle](https://www.flickr.com/photos/39348621@N00/6402945529) | mabecerra | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| Islands of Adventure | [The Castle](https://www.flickr.com/photos/62232980@N05/6655015979) | Jeff Lee Photo | [CC BY-NC-SA 2.0](https://creativecommons.org/licenses/by-nc-sa/2.0/) |
 | Epic Universe | [Chronos Tower](https://commons.wikimedia.org/wiki/File:Chronos_Tower_Front_Epic_Universe.jpg) | Gfgbeach | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |

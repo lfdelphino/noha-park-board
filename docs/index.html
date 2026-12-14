@@ -46,7 +46,6 @@ h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:16px;
 .banner .tx{position:absolute;left:44px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;max-width:60%}
 .banner h2{font:800 62px/1.02 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.01em;color:var(--cream);text-shadow:0 3px 16px rgba(0,0,0,.85)}
 .banner p{font:700 24px/1 Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin-top:14px;text-shadow:0 2px 8px rgba(0,0,0,.9)}
-.banner .cr{position:absolute;right:12px;bottom:8px;font:600 12px/1 Montserrat,sans-serif;color:#fff;opacity:.55;text-shadow:0 1px 3px #000}
 .rides{flex:1;min-height:0;overflow:hidden;padding:4px 6px 0}
 .row{position:relative;height:var(--rh,80px);display:flex;align-items:center;justify-content:space-between}
 .row::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(214,173,98,.5);transform-origin:0 50%}
@@ -54,7 +53,11 @@ h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:16px;
 .row .n.l{font-size:31px}
 .row .w{flex:none;margin-left:22px;font:800 46px/1 Montserrat,sans-serif;color:var(--mint)}
 .row .w small{font-size:.8em}
-.row .w.down{color:#f2a68a;font-size:36px}
+/* wait colours: short green, medium yellow, long orange, very long red */
+.row .w.t2{color:#f3e26b}
+.row .w.t3{color:#ffa955}
+.row .w.t4{color:#ff6b5e}
+.row .w.down{color:#9aa5bd;font-size:36px}
 .row .w.g{color:var(--gold2);font-size:38px}
 #foot{flex:none;display:flex;align-items:center;height:44px;margin-top:14px}
 #foot i{flex:1;height:2px;background:linear-gradient(90deg,transparent,var(--gold))}
@@ -84,7 +87,7 @@ h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:16px;
 </style>
 </head>
 <body>
-<video id="awake" muted loop playsinline autoplay preload="auto" aria-hidden="true"><source src="awake.mp4" type="video/mp4"><source src="awake.webm" type="video/webm"></video>
+<video id="awake" loop playsinline preload="auto" aria-hidden="true"><source src="awake.mp4" type="video/mp4"><source src="awake.webm" type="video/webm"></video>
 <div id="stage">
   <svg id="frame" viewBox="0 0 1080 1920" aria-hidden="true"></svg>
   <header>
@@ -104,15 +107,15 @@ h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:16px;
 {
 const TZ = 'America/New_York';
 const API = 'https://api.themeparks.wiki/v1/entity/';
-/* pos: which part of the photo stays in view; w: photo width (default 64%); cr: photo credit (see README) */
+/* pos: which part of the photo stays in view; w: photo width (default 64%). Photo credits are in the README. */
 const ALL = [
-  {k:'mk',   id:'75ea578a-adc8-4116-a54d-dccb60765ef9', n:'Magic Kingdom',        pos:'50% 55%', w:'44%', cr:'Dancorona21 · CC BY-SA 4.0'},
-  {k:'usf',  id:'eb3f4560-2383-4a36-9152-6b3e5ed6bc57', n:'Universal Studios',    pos:'50% 18%', cr:'Chad Sparkes · CC BY 2.0'},
-  {k:'epcot',id:'47f90d2c-e191-4239-a466-5892ef59a88b', n:'EPCOT',                pos:'50% 48%', cr:'Benjamin D. Esham · CC BY-SA 4.0'},
-  {k:'ioa',  id:'267615cc-8943-4c2a-ae2c-5da728ca591f', n:'Islands of Adventure', pos:'50% 30%', cr:'mabecerra · CC BY 2.0'},
-  {k:'hs',   id:'288747d1-8b4f-4a64-867e-ea7c9b27bad8', n:'Hollywood Studios',    pos:'45% 28%', cr:'Haydn Blackey · CC BY-SA 2.0'},
-  {k:'epic', id:'12dbb85b-265f-44e6-bccf-f1faa17211fc', n:'Epic Universe',        pos:'50% 35%', cr:'Gfgbeach · CC0'},
-  {k:'ak',   id:'1c84a229-8862-4648-9c71-378ddd2c7693', n:'Animal Kingdom',       pos:'50% 40%', cr:'Eden, Janine and Jim · CC BY 2.0'}
+  {k:'mk',   id:'75ea578a-adc8-4116-a54d-dccb60765ef9', n:'Magic Kingdom',        pos:'50% 55%', w:'44%'},
+  {k:'usf',  id:'eb3f4560-2383-4a36-9152-6b3e5ed6bc57', n:'Universal Studios',    pos:'50% 18%'},
+  {k:'epcot',id:'47f90d2c-e191-4239-a466-5892ef59a88b', n:'EPCOT',                pos:'50% 50%', w:'44%'},
+  {k:'ioa',  id:'267615cc-8943-4c2a-ae2c-5da728ca591f', n:'Islands of Adventure', pos:'50% 50%', w:'50%'},
+  {k:'hs',   id:'288747d1-8b4f-4a64-867e-ea7c9b27bad8', n:'Hollywood Studios',    pos:'45% 28%'},
+  {k:'epic', id:'12dbb85b-265f-44e6-bccf-f1faa17211fc', n:'Epic Universe',        pos:'50% 35%'},
+  {k:'ak',   id:'1c84a229-8862-4648-9c71-378ddd2c7693', n:'Animal Kingdom',       pos:'50% 40%'}
 ];
 
 const q = new URLSearchParams(location.search);
@@ -211,7 +214,7 @@ function row(name, val, cls){
 function rows(m, n){
   const out = [];
   if (m.open) {
-    m.rides.slice(0, n).forEach(r => out.push(row(r.n, r.w + ' <small>min</small>')));
+    m.rides.slice(0, n).forEach(r => out.push(row(r.n, r.w + ' <small>min</small>', r.w <= 20 ? '' : r.w <= 40 ? 't2' : r.w <= 60 ? 't3' : 't4')));
     m.down.slice(0, Math.max(0, n - out.length)).forEach(d => out.push(row(d, 'Down', 'down')));
     return out;
   }
@@ -258,7 +261,7 @@ function render(anim){
   el.dataset.keys = keys;
   el.innerHTML = pair.map((m, i) => '<section class="park" style="--p:' + i + '"><div class="banner">' +
     '<img src="img/' + m.p.k + '.jpg" alt="" style="object-position:' + m.p.pos + (m.p.w ? ';width:' + m.p.w : '') + '">' +
-    '<div class="tx"><h2>' + esc(m.p.n) + '</h2><p></p></div><div class="cr">Photo: ' + esc(m.p.cr) + '</div></div>' +
+    '<div class="tx"><h2>' + esc(m.p.n) + '</h2><p></p></div></div>' +
     '<div class="rides"></div></section>').join('');
   box.appendChild(el);
   const secs = el.querySelectorAll('.park');
@@ -356,19 +359,23 @@ document.addEventListener('click', () => {
 /* ---------- keep the TV awake ----------
    1. Screen Wake Lock, where the browser has it.
    2. A black, silent video that loops forever behind the board: TVs and browsers do not sleep
-      while a video plays. It starts muted (allowed without a click); after the first remote
-      press or click it unmutes, because a video with sound (silent here) holds the screen even
-      where muted video does not. */
-let lock = null;
+      while a video plays. It first tries to play with its (silent) sound on, which holds the
+      screen even where muted video does not; browsers that refuse sound without a press get it
+      muted, and it unmutes at the first remote press or click.
+   ?debug=1 shows what the browser allows, to diagnose a TV that still sleeps. */
+let lock = null, lockState = navigator.wakeLock ? 'asking' : 'not supported', lastKey = 0;
 function wake(){
   if (navigator.wakeLock && document.visibilityState === 'visible' && !lock)
-    navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener('release', () => { lock = null; }); }, () => 0);
+    navigator.wakeLock.request('screen').then(l => {
+      lock = l; lockState = 'held';
+      l.addEventListener('release', () => { lock = null; lockState = 'released'; });
+    }, e => { lockState = 'refused: ' + (e && e.name || e); });
 }
 document.addEventListener('visibilitychange', wake);
 const vid = $('awake');
 function keepAwake(gesture){
   wake();
-  if (gesture && vid.muted) { vid.muted = false; vid.volume = 1; }
+  if (gesture) { lastKey = Date.now(); if (vid.muted) { vid.muted = false; vid.volume = 1; } }
   if (vid.paused || vid.ended) {
     const p = vid.play();
     if (p && p.catch) p.catch(() => { vid.muted = true; vid.play().catch(() => 0); });   // sound refused: stay muted
@@ -377,6 +384,19 @@ function keepAwake(gesture){
 vid.addEventListener('ended', () => { vid.currentTime = 0; keepAwake(false); });
 ['keydown', 'click', 'pointerdown'].forEach(ev => document.addEventListener(ev, () => keepAwake(true), true));
 setInterval(() => keepAwake(false), 20000);
+if (q.get('debug')) {
+  const dbg = document.createElement('div');
+  dbg.style.cssText = 'position:absolute;left:60px;right:60px;bottom:96px;z-index:9;padding:14px 18px;background:rgba(0,0,0,.8);border:2px solid #d6ad62;font:600 22px/1.4 monospace;color:#f6ead0;white-space:pre-wrap;word-break:break-all';
+  $('stage').appendChild(dbg);
+  const up = Date.now();
+  setInterval(() => {
+    const ago = ms => ms ? Math.round((Date.now() - ms) / 1000) + ' s ago' : 'never';
+    dbg.textContent = 'Wake lock: ' + lockState +
+      '\nVideo: ' + (vid.paused ? 'PAUSED' : 'playing') + ', ' + (vid.muted ? 'muted' : 'sound on') + ', ' + (vid.currentSrc.split('/').pop() || 'no file') + ', t=' + vid.currentTime.toFixed(1) + (vid.error ? ', error ' + vid.error.code : '') +
+      '\nPage open: ' + Math.round((Date.now() - up) / 60000) + ' min · last press: ' + ago(lastKey) +
+      '\n' + navigator.userAgent;
+  }, 1000);
+}
 
 /* ---------- hide the mouse pointer after 3 s without moving ---------- */
 let mx = -1, my = -1, hideT = 0;
