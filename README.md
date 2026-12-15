@@ -16,7 +16,9 @@ Wait times are coloured by length: up to 20 min green, up to 40 yellow, up to 60
 
 ## Remote / keyboard
 
-Arrows: previous/next screen. Select or play/pause: pause. R: turn the board.
+Left/right (or rewind/fast-forward): previous/next parks. Up/down: turn the board a quarter turn either way (saved in the browser). Select or play/pause: pause. R, the menu button or a tap on the Noha logo: turn the board too.
+
+On a stick that can install apps (Fire OS, Google TV), the "Noha's Park Board" Android TV app shows the board full screen, keeps the screen on and opens it at start-up; the page sees `NohaBoard/` in the app's user agent and then skips the start card and the keep-awake video.
 
 ## Start screen
 
