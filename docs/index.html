@@ -384,7 +384,9 @@ $('logo').addEventListener('click', e => { e.stopPropagation(); turn(); });
 const root = document.documentElement;
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
 const fsFn = root.requestFullscreen || root.webkitRequestFullscreen || null;
-let pressed = false, fsTry = 0, fsWorks = !!fsFn && document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
+// The Android TV app (android/) is already full screen, keeps the screen on and sends remote buttons as calls, not key presses: no start card there.
+const IN_APP = /NohaBoard\//.test(navigator.userAgent);
+let pressed = IN_APP, fsTry = 0, fsWorks = !IN_APP && !!fsFn && document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
 const startShown = () => !pressed || (fsWorks && !fsEl());
 function updateStart(){ $('start').classList.toggle('on', startShown()); }
 function start(){
@@ -406,6 +408,7 @@ const NOT_A_START = ['Escape', 'Backspace', 'BrowserBack', 'GoBack', 'Tab', 'Shi
   e.preventDefault(); e.stopPropagation();   // this press only starts the board
   start();
 }, true));
+updateStart();
 /* ---------- keep the TV awake ----------
    1. Screen Wake Lock, where the browser has it.
    2. A black, silent video that loops forever behind the board: TVs and browsers do not sleep
