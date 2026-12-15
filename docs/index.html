@@ -187,19 +187,29 @@ function getJSON(url){
     .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
     .then(j => { clearTimeout(timer); return j; }, e => { clearTimeout(timer); throw e; });
 }
+/* A failed load is tried again after a minute, not at the next regular refresh: right after the
+   TV starts, the network is often not quite up and the schedule and weather would stay empty for an hour. */
+const SOON = 6e4, again = {};
+function retrySoon(name, fn){ if (!again[name]) again[name] = setTimeout(() => { again[name] = 0; fn(); }, SOON); }
 function loadLive(){
   return Promise.all(PARKS.map(p => getJSON(API + p.id + '/live')
     .then(j => { state.live[p.k] = j; state.liveAt[p.k] = Date.now(); return 1; }, () => 0)))
-    .then(ok => { state.failed = ok.indexOf(1) < 0 ? state.failed + 1 : 0; render(false); });
+    .then(ok => {
+      state.failed = ok.indexOf(1) < 0 ? state.failed + 1 : 0;
+      if (ok.indexOf(0) >= 0) retrySoon('live', loadLive);
+      render(false);
+    });
 }
 function loadSched(){
   return Promise.all(PARKS.map(p => getJSON(API + p.id + '/schedule')
-    .then(j => { state.sched[p.k] = j.schedule || []; }, () => 0))).then(() => render(false));
+    .then(j => { state.sched[p.k] = j.schedule || []; return 1; }, () => 0)))
+    .then(ok => { if (ok.indexOf(0) >= 0) retrySoon('sched', loadSched); render(false); });
 }
 function loadWx(){
   return getJSON('https://api.open-meteo.com/v1/forecast?latitude=28.3772&longitude=-81.5707&current=temperature_2m,weather_code&daily=temperature_2m_max,precipitation_probability_max&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=1')
-    .then(j => { state.wx = j; drawWx(); }, () => 0);
+    .then(j => { state.wx = j; drawWx(); }, () => retrySoon('wx', loadWx));
 }
+addEventListener('online', () => { loadLive(); if (!state.wx) loadWx(); loadSched(); });
 
 function clean(n){
   return String(n).replace(/[™®©]/g,'').replace(/\s+Starring\s.*$/i,'')
@@ -231,7 +241,7 @@ function model(p){
   else if (extra && nextOp && T(nextOp)[0] - T(extra)[1] < 2 * 36e5 && T(nextOp)[0] - T(extra)[1] > -6e4) label = 'Early entry · opens ' + hm(T(nextOp)[0]);
   else if (extra) label = EV(extra) + ' till ' + hm(T(extra)[1]);
   else if (nextOp) label = 'Opens ' + dayWord(T(nextOp)[0]) + hm(T(nextOp)[0]);
-  else label = L ? 'Closed' : '';
+  else label = L && !open ? 'Closed' : '';   // no hours known (schedule not loaded) while rides run: say nothing
   return {p:p, open:open, label:label, rides:rides, down:down, nextOp:nextOp, sched:S};
 }
 
