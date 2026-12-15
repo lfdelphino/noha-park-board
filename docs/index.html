@@ -280,7 +280,7 @@ function fill(sec, m){
 
 /* ---------- screens: two parks at a time ---------- */
 function screens(){
-  const ms = PARKS.map(model), open = ms.filter(m => m.open), list = open.length ? open : ms, out = [];
+  const list = PARKS.map(model), out = [];   // closed parks stay, showing when they open (user, 2026-12-15)
   for (let i = 0; i < list.length; i += 2) out.push(i + 1 < list.length ? [list[i], list[i + 1]] : list.length > 2 ? [list[i], list[0]] : [list[i]]);
   return out;
 }
