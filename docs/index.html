@@ -15,7 +15,9 @@ html.idle,html.idle *{cursor:none!important}
 /* keep-awake video: black, silent, behind the board (see keepAwake) */
 #awake{position:fixed;left:0;top:0;width:100%;height:100%;object-fit:fill;background:#000;pointer-events:none;z-index:0}
 body{font-family:Montserrat,"Segoe UI",Arial,sans-serif;color:var(--cream);-webkit-font-smoothing:antialiased}
-#stage{position:absolute;left:50%;top:50%;z-index:1;width:1080px;height:1920px;transform-origin:50% 50%;overflow:hidden;
+/* the board is drawn at 1080x1920 and scaled in #view; #view clips it so a phone never widens the page around it */
+#view{position:fixed;left:0;top:0;width:100%;height:100%;overflow:hidden;z-index:1}
+#stage{position:absolute;left:50%;top:50%;width:1080px;height:1920px;transform-origin:50% 50%;overflow:hidden;
   background:radial-gradient(ellipse at 50% 0%,#14213f 0%,#0a1328 45%,var(--navy) 80%);display:flex;flex-direction:column;padding:62px 44px 40px}
 #frame{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
 header{flex:none;text-align:center}
@@ -102,6 +104,7 @@ h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:16px;
 </head>
 <body>
 <video id="awake" loop playsinline preload="auto" aria-hidden="true"><source src="awake.mp4" type="video/mp4"><source src="awake.webm" type="video/webm"></video>
+<div id="view">
 <div id="stage">
   <svg id="frame" viewBox="0 0 1080 1920" aria-hidden="true"></svg>
   <header>
@@ -124,6 +127,7 @@ h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:16px;
       <div class="fs">Full screen · Tela cheia · Pantalla completa</div>
     </div>
   </div>
+</div>
 </div>
 
 <script>
@@ -346,11 +350,12 @@ function rot(){
   let s = null;
   try { s = localStorage.getItem('noha.rotate'); } catch (e) {}
   if (s != null && ROTS.indexOf(+s) >= 0) return +s;
-  return innerWidth > innerHeight ? 90 : 0;
+  const v = $('view');
+  return v.clientWidth > v.clientHeight ? 90 : 0;
 }
 let R = rot();
 function fit(){
-  const W = innerWidth, H = innerHeight, side = R % 180 !== 0;
+  const v = $('view'), W = v.clientWidth, H = v.clientHeight, side = R % 180 !== 0;
   const s = Math.min((side ? H : W) / 1080, (side ? W : H) / 1920);
   $('stage').style.transform = 'translate(-50%,-50%) rotate(' + R + 'deg) scale(' + s + ')';
 }
