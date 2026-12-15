@@ -27,6 +27,7 @@ header{flex:none;text-align:center}
 #logo{height:78px;margin:0 34px;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 /* TV browsers ring whatever the remote lands on (the clickable logo); the board has nothing to select */
 :focus{outline:none!important}
+html.app #logo{cursor:default;pointer-events:none}
 h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:16px;
   background:linear-gradient(180deg,#fff7e4 0%,var(--cream) 55%,#e3cc9c 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 
@@ -148,6 +149,10 @@ const ALL = [
 ];
 
 const q = new URLSearchParams(location.search);
+// The Android TV app is already full screen, keeps the screen on and sends remote buttons as calls,
+// not key presses: no start card, no keep-awake video and nothing clickable there.
+const IN_APP = /NohaBoard\//.test(navigator.userAgent);
+if (IN_APP) document.documentElement.classList.add('app');
 const pick = (q.get('parks') || '').toLowerCase().split(',').filter(Boolean);
 const PARKS = pick.length ? ALL.filter(p => pick.indexOf(p.k) >= 0) : ALL;
 const DWELL = Math.max(5, +q.get('dwell') || 15) * 1000;
@@ -395,15 +400,13 @@ document.addEventListener('keydown', e => {
   else return;
   e.preventDefault();
 });
-$('logo').addEventListener('click', e => { e.stopPropagation(); turn(); });
+if (!IN_APP) $('logo').addEventListener('click', e => { e.stopPropagation(); turn(); });
 /* ---------- start screen ----------
    Shown until someone clicks or presses OK, and again whenever the page leaves full screen.
    That press is what lets the page go full screen and turn on the keep-awake video's sound. */
 const root = document.documentElement;
 const fsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
 const fsFn = root.requestFullscreen || root.webkitRequestFullscreen || null;
-// The Android TV app (android/) is already full screen, keeps the screen on and sends remote buttons as calls, not key presses: no start card there.
-const IN_APP = /NohaBoard\//.test(navigator.userAgent);
 let pressed = IN_APP, fsTry = 0, fsWorks = !IN_APP && !!fsFn && document.fullscreenEnabled !== false && document.webkitFullscreenEnabled !== false;
 const startShown = () => !pressed || (fsWorks && !fsEl());
 function updateStart(){ $('start').classList.toggle('on', startShown()); }
