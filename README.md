@@ -10,6 +10,7 @@ Live wait times for the Orlando theme parks (Disney and Universal), laid out for
 - `?rotate=90` / `270` / `0` / `180` turns the board. Without it, a landscape screen is turned 90°. Tapping the Noha logo (or pressing R) changes it, and the choice is remembered.
 - `?parks=mk,usf,epcot,ioa,hs,epic,ak` picks which parks to show.
 - `?dwell=15` sets the seconds per screen.
+- `?per=2` sets how many parks share a screen (1 to 3).
 - `?debug=1` shows a small panel with what the browser allows for staying awake.
 
 Wait times are coloured by length: up to 20 min green, up to 40 yellow, up to 60 orange, longer red.

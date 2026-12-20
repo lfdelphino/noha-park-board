@@ -44,7 +44,7 @@ h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:16px;
 .screen{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column}
 .park{flex:1;min-height:0;display:flex;flex-direction:column}
 .park+.park{margin-top:22px}
-.banner{position:relative;flex:none;height:280px;margin:0 -16px;overflow:hidden;background:linear-gradient(90deg,#0a1430,#101c3d);
+.banner{position:relative;flex:none;height:var(--bh,280px);margin:0 -16px;overflow:hidden;background:linear-gradient(90deg,#0a1430,#101c3d);
   border-top:2px solid rgba(214,173,98,.6);border-bottom:2px solid rgba(214,173,98,.6)}
 .banner img{position:absolute;right:0;top:0;width:64%;height:100%;object-fit:cover;
   -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
@@ -156,6 +156,7 @@ if (IN_APP) document.documentElement.classList.add('app');
 const pick = (q.get('parks') || '').toLowerCase().split(',').filter(Boolean);
 const PARKS = pick.length ? ALL.filter(p => pick.indexOf(p.k) >= 0) : ALL;
 const DWELL = Math.max(5, +q.get('dwell') || 15) * 1000;
+const PER = Math.min(3, Math.max(1, Math.round(+q.get('per')) || 2));   // parks on each screen
 const SHIFT = q.get('at') ? Date.parse(q.get('at')) - Date.now() : 0;   // testing: pretend it is another time
 const now = () => Date.now() + SHIFT;
 
@@ -278,10 +279,15 @@ function fill(sec, m){
   if (p) p.textContent = m.label;
 }
 
-/* ---------- screens: two parks at a time ---------- */
+/* ---------- screens: PER parks at a time (?per=1-3, default 2) ---------- */
 function screens(){
   const list = PARKS.map(model), out = [];   // closed parks stay, showing when they open (user, 2026-12-15)
-  for (let i = 0; i < list.length; i += 2) out.push(i + 1 < list.length ? [list[i], list[i + 1]] : list.length > 2 ? [list[i], list[0]] : [list[i]]);
+  if (list.length <= PER) return [list];
+  for (let i = 0; i < list.length; i += PER) {
+    const g = list.slice(i, i + PER);
+    for (let j = 0; g.length < PER; j++) g.push(list[j]);   // a short last screen fills up from the start
+    out.push(g);
+  }
   return out;
 }
 let cur = 0, t0 = Date.now(), paused = false;
@@ -388,7 +394,8 @@ function turnBy(d){ setRot((R + d + 360) % 360); }                      // up: a
    left/right: previous/next parks · up/down: turn the board · OK: pause */
 function togglePause(){ paused = !paused; t0 = Date.now(); }
 window.noha = {turn:turn, next:() => go(1), prev:() => go(-1), rotateCw:() => turnBy(90), rotateCcw:() => turnBy(-90),
-  pageNext:() => go(1), pagePrev:() => go(-1), pause:togglePause, rotation:() => R};
+  pageNext:() => go(1), pagePrev:() => go(-1), pause:togglePause, rotation:() => R,
+  setRotation:r => { if (ROTS.indexOf(+r) >= 0) setRot(+r); return R; }};
 document.addEventListener('keydown', e => {
   const k = e.key, c = e.keyCode;
   if (k === 'ArrowRight' || k === 'MediaFastForward' || c === 228) go(1);
@@ -500,6 +507,7 @@ document.addEventListener('mousemove', e => {
 
 /* ---------- start ---------- */
 addEventListener('resize', fit);
+$('parks').style.setProperty('--bh', [0, 380, 280, 196][PER] + 'px');   // shorter photo banners when more parks share a screen
 drawFrame(); fit(); drawClock(); keepAwake(false); render(true);
 loadSched(); loadLive(); loadWx();
 setInterval(loadLive, 5 * 6e4);
