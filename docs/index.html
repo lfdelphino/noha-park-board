@@ -11,7 +11,8 @@
 :root{--navy:#070d1d;--gold:#d6ad62;--gold2:#f0d79c;--cream:#f6ead0;--mint:#8ef0a7}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;background:#000;overflow:hidden}
-html.idle,html.idle *{cursor:none!important}
+/* no mouse on a TV: the pointer hides after 3 s, and never shows in the TV app */
+html.idle,html.idle *,html.app,html.app *{cursor:none!important}
 /* keep-awake video: black, silent, behind the board (see keepAwake) */
 #awake{position:fixed;left:0;top:0;width:100%;height:100%;object-fit:fill;background:#000;pointer-events:none;z-index:0}
 body{font-family:Montserrat,"Segoe UI",Arial,sans-serif;color:var(--cream);-webkit-font-smoothing:antialiased}
@@ -111,7 +112,7 @@ h1{font:700 138px/1 Cinzel,Georgia,serif;letter-spacing:.02em;margin-top:16px;
 <div id="stage">
   <svg id="frame" viewBox="0 0 1080 1920" aria-hidden="true"></svg>
   <header>
-    <div class="brand"><i></i><img id="logo" src="noha-gold.png" alt="Noha"><i></i></div>
+    <div class="brand"><i></i><img id="logo" src="noha-gold.svg" alt="Noha"><i></i></div>
     <h1>WAIT TIMES</h1>
     <div id="info">
       <div><div class="v" id="time"></div><div class="c">Orlando</div></div>
@@ -518,6 +519,18 @@ setInterval(() => {
   if (paused) return;
   if (Date.now() - t0 >= DWELL) go(1);
 }, 250);
+/* A device without a clock battery (Raspberry Pi) starts with the time it was switched off and jumps
+   to the real time once it reaches the internet, maybe after the board loaded. Every time stamp is then
+   wrong ("Times from 11:33 PM", a carousel waiting for a time days away), so start over and load again. */
+let wall = Date.now(), mono = performance.now();
+setInterval(() => {
+  const w = Date.now(), m = performance.now();
+  if (Math.abs((w - wall) - (m - mono)) > 6e4) {
+    state.liveAt = {}; t0 = w;
+    drawClock(); loadLive(); loadSched(); loadWx();
+  }
+  wall = w; mono = m;
+}, 1e4);
 }
 </script>
 </body>
